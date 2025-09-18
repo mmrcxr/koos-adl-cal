@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>KOOS ADL 評估問卷</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3498db;
+            --primary-dark: #2980b9;
+            --secondary: #2ecc71;
+            --secondary-dark: #27ae60;
+            --accent: #e74c3c;
+            --danger: #dc3545;
+            --danger-dark: #bd2130;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+            --gray: #6c757d;
+            --border: #dee2e6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 10px;
+            padding-bottom: 20px;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .patient-info {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .patient-info h3 {
+            margin-bottom: 15px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-item label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .info-item input, .info-item select {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 16px; /* Prevents zoom on iOS */
+        }
+
+        .optional-field {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 3px;
+        }
+
+        .progress-container {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary) 0%, var(--primary) 100%);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .question-block {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .question-label {
+            display: block;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .question-number {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            line-height: 28px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .choice {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .choice:hover, .choice:active {
+            background: #e8f4fc;
+            border-color: var(--primary);
+        }
+
+        .choice input {
+            margin-right: 12px;
+            transform: scale(1.3);
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .btn-tertiary {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, var(--danger-dark) 100%);
+            color: white;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .result-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-top: 5px solid var(--secondary);
+        }
+
+        .score-display {
+            font-size: 2.2rem;
+            font-weight: 700;
+            text-align: center;
+            color: var(--primary);
+            margin: 15px 0;
+        }
+
+        .score-info {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 5px solid #c62828;
+        }
+
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 5px solid #2e7d32;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 15px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .save-status {
+            font-size: 0.8rem;
+            color: var(--gray;
+            text-align: right;
+            margin-top: 10px;
+        }
+
+        /* iPad specific optimizations */
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            
+            .container {
+                max-width: 800px;
+            }
+            
+            .buttons {
+                grid-template-columns: 1fr 1fr 1fr 1fr;
+            }
+            
+            .choice {
+                padding: 12px 15px;
+            }
+        }
+
+        /* Prevent zoom on input focus for iOS */
+        @media screen and (max-width: 767px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-clipboard-check"></i> KOOS ADL 評估問卷</h1>
+            <p>以下的問題是關於您行動和照顧自己的能力。對於以下每項活動，請指出在上星期您因為您的膝關節問題而感受到的困難程度。</p>
+        </div>
+        
+        <div class="content">
+            <div class="patient-info">
+                <h3><i class="fas fa-user-circle"></i> 患者基本信息 <span style="font-size: 0.8rem; font-weight: normal;">(選填)</span></h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label for="patient-name">姓名</label>
+                        <input type="text" id="patient-name" placeholder="患者姓名">
+                        <div class="optional-field">選填</div>
+                    </div>
+                    <div class="info-item">
+                        <label for="patient-id">病歷號/ID</label>
+                        <input type="text" id="patient-id" placeholder="病歷號碼">
+                        <div class="optional-field">選填</div>
+                    </div>
+                    <div class="info-item">
+                        <label for="patient-age">年齡</label>
+                        <input type="number" id="patient-age" placeholder="年齡" min="1" max="120">
+                        <div class="optional-field">選填</div>
+                    </div>
+                    <div class="info-item">
+                        <label for="patient-gender">性別</label>
+                        <select id="patient-gender">
+                            <option value="">請選擇</option>
+                            <option value="male">男性</option>
+                            <option value="female">女性</option>
+                            <option value="other">其他</option>
+                        </select>
+                        <div class="optional-field">選填</div>
+                    </div>
+                    <div class="info-item">
+                        <label for="assessment-date">評估日期</label>
+                        <input type="date" id="assessment-date">
+                        <div class="optional-field">選填</div>
+                    </div>
+                    <div class="info-item">
+                        <label for="assessor-name">治療師</label>
+                        <input type="text" id="assessor-name" placeholder="評估者姓名">
+                        <div class="optional-field">選填</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-info">
+                    <span>完成進度</span>
+                    <span id="progress-text">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-bar"></div>
+                </div>
+            </div>
+            
+            <form id="koos-form">
+                <div class="questions-container">
+
+                    <!-- 問題1 -->
+                    <div class="question-block" data-question="1">
+                        <label class="question-label">
+                            <span class="question-number">1</span>
+                            A1. 落樓梯 (Descending stairs)
+                        </label>
+                        <div class="choices">
+                            <label class="choice">
+                                <input type="radio" name="A1" value="0">
+                                沒有困難 (A - No difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A1" value="1">
+                                輕微的困難 (B - Mild difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A1" value="2">
+                                中等的困難 (C - Moderate difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A1" value="3">
+                                非常困難 (D - Extreme difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A1" value="4">
+                                極其困難 (E - Unable to do)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題2 -->
+                    <div class="question-block" data-question="2">
+                        <label class="question-label">
+                            <span class="question-number">2</span>
+                            A2. 上樓梯 (Ascending stairs)
+                        </label>
+                        <div class="choices">
+                            <label class="choice">
+                                <input type="radio" name="A2" value="0">
+                                沒有困難 (A - No difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A2" value="1">
+                                輕微的困難 (B - Mild difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A2" value="2">
+                                中等的困難 (C - Moderate difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A2" value="3">
+                                非常困難 (D - Extreme difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A2" value="4">
+                                極其困難 (E - Unable to do)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題3 -->
+                    <div class="question-block" data-question="3">
+                        <label class="question-label">
+                            <span class="question-number">3</span>
+                            A3. 從坐的姿勢站起 (Rising from sitting)
+                        </label>
+                        <div class="choices">
+                            <label class="choice">
+                                <input type="radio" name="A3" value="0">
+                                沒有困難 (A - No difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A3" value="1">
+                                輕微的困難 (B - Mild difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A3" value="2">
+                                中等的困難 (C - Moderate difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A3" value="3">
+                                非常困難 (D - Extreme difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A3" value="4">
+                                極其困難 (E - Unable to do)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題4 -->
+                    <div class="question-block" data-question="4">
+                        <label class="question-label">
+                            <span class="question-number">4</span>
+                            A4. 站著 (Standing)
+                        </label>
+                        <div class="choices">
+                            <label class="choice">
+                                <input type="radio" name="A4" value="0">
+                                沒有困難 (A - No difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A4" value="1">
+                                輕微的困難 (B - Mild difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A4" value="2">
+                                中等的困難 (C - Moderate difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A4" value="3">
+                                非常困難 (D - Extreme difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A4" value="4">
+                                極其困難 (E - Unable to do)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題5 -->
+                    <div class="question-block" data-question="5">
+                        <label class="question-label">
+                            <span class="question-number">5</span>
+                            A5. 屈膝撿起東西 (Bending to the floor)
+                        </label>
+                        <div class="choices">
+                            <label class="choice">
+                                <input type="radio" name="A5" value="0">
+                                沒有困難 (A - No difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A5" value="1">
+                                輕微的困難 (B - Mild difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A5" value="2">
+                                中等的困難 (C - Moderate difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A5" value="3">
+                                非常困難 (D - Extreme difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A5" value="4">
+                                極其困難 (E - Unable to do)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題6 -->
+                    <div class="question-block" data-question="6">
+                        <label class="question-label">
+                            <span class="question-number">6</span>
+                            A6. 在平路行走 (Walking on flat surface)
+                        </label>
+                        <div class="choices">
+                            <label class="choice">
+                                <input type="radio" name="A6" value="0">
+                                沒有困難 (A - No difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A6" value="1">
+                                輕微的困難 (B - Mild difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A6" value="2">
+                                中等的困難 (C - Moderate difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A6" value="3">
+                                非常困難 (D - Extreme difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A6" value="4">
+                                極其困難 (E - Unable to do)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題7 -->
+                    <div class="question-block" data-question="7">
+                        <label class="question-label">
+                            <span class="question-number">7</span>
+                            A7. 上/落車 (Getting in/out of car)
+                        </label>
+                        <div class="choices">
+                            <label class="choice">
+                                <input type="radio" name="A7" value="0">
+                                沒有困難 (A - No difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A7" value="1">
+                                輕微的困難 (B - Mild difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A7" value="2">
+                                中等的困難 (C - Moderate difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A7" value="3">
+                                非常困難 (D - Extreme difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A7" value="4">
+                                極其困難 (E - Unable to do)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題8 -->
+                    <div class="question-block" data-question="8">
+                        <label class="question-label">
+                            <span class="question-number">8</span>
+                            A8. 外出購物 (Going shopping)
+                        </label>
+                        <div class="choices">
+                            <label class="choice">
+                                <input type="radio" name="A8" value="0">
+                                沒有困難 (A - No difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A8" value="1">
+                                輕微的困難 (B - Mild difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A8" value="2">
+                                中等的困難 (C - Moderate difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A8" value="3">
+                                非常困難 (D - Extreme difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A8" value="4">
+                                極其困難 (E - Unable to do)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題9 -->
+                    <div class="question-block" data-question="9">
+                        <label class="question-label">
+                            <span class="question-number">9</span>
+                            A9. 穿短襪/長襪 (Putting on socks/stockings)
+                        </label>
+                        <div class="choices">
+                            <label class="choice">
+                                <input type="radio" name="A9" value="0">
+                                沒有困難 (A - No difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A9" value="1">
+                                輕微的困難 (B - Mild difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A9" value="2">
+                                中等的困難 (C - Moderate difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A9" value="3">
+                                非常困難 (D - Extreme difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A9" value="4">
+                                極其困難 (E - Unable to do)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題10 -->
+                    <div class="question-block" data-question="10">
+                        <label class="question-label">
+                            <span class="question-number">10</span>
+                            A10. 起床 (Getting out of bed)
+                        </label>
+                        <div class="choices">
+                            <label class="choice">
+                                <input type="radio" name="A10" value="0">
+                                沒有困難 (A - No difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A10" value="1">
+                                輕微的困難 (B - Mild difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A10" value="2">
+                                中等的困難 (C - Moderate difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A10" value="3">
+                                非常困難 (D - Extreme difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A10" value="4">
+                                極其困難 (E - Unable to do)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題11 -->
+                    <div class="question-block" data-question="11">
+                        <label class="question-label">
+                            <span class="question-number">11</span>
+                            A11. 脫短襪/長襪 (Taking off socks/stockings)
+                        </label>
+                        <div class="choices">
+                            <label class="choice">
+                                <input type="radio" name="A11" value="0">
+                                沒有困難 (A - No difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A11" value="1">
+                                輕微的困難 (B - Mild difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A11" value="2">
+                                中等的困難 (C - Moderate difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A11" value="3">
+                                非常困難 (D - Extreme difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A11" value="4">
+                                極其困難 (E - Unable to do)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題12 -->
+                    <div class="question-block" data-question="12">
+                        <label class="question-label">
+                            <span class="question-number">12</span>
+                            A12. 躺在床上（轉身並保持膝關節位置）(Lying in bed - turning over, maintaining knee position)
+                        </label>
+                        <div class="choices">
+                            <label class="choice">
+                                <input type="radio" name="A12" value="0">
+                                沒有困難 (A - No difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A12" value="1">
+                                輕微的困難 (B - Mild difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A12" value="2">
+                                中等的困難 (C - Moderate difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A12" value="3">
+                                非常困難 (D - Extreme difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A12" value="4">
+                                極其困難 (E - Unable to do)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題13 -->
+                    <div class="question-block" data-question="13">
+                        <label class="question-label">
+                            <span class="question-number">13</span>
+                            A13. 進出浴缸/企缸 (Getting in/out of bath)
+                        </label>
+                        <div class="choices">
+                            <label class="choice">
+                                <input type="radio" name="A13" value="0">
+                                沒有困難 (A - No difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A13" value="1">
+                                輕微的困難 (B - Mild difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A13" value="2">
+                                中等的困難 (C - Moderate difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A13" value="3">
+                                非常困難 (D - Extreme difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A13" value="4">
+                                極其困難 (E - Unable to do)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題14 -->
+                    <div class="question-block" data-question="14">
+                        <label class="question-label">
+                            <span class="question-number">14</span>
+                            A14. 坐著 (Sitting)
+                        </label>
+                        <div class="choices">
+                            <label class="choice">
+                                <input type="radio" name="A14" value="0">
+                                沒有困難 (A - No difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A14" value="1">
+                                輕微的困難 (B - Mild difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A14" value="2">
+                                中等的困難 (C - Moderate difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A14" value="3">
+                                非常困難 (D - Extreme difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A14" value="4">
+                                極其困難 (E - Unable to do)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題15 -->
+                    <div class="question-block" data-question="15">
+                        <label class="question-label">
+                            <span class="question-number">15</span>
+                            A15. 從座廁起身/坐下座廁 (Getting on/off toilet)
+                        </label>
+                        <div class="choices">
+                            <label class="choice">
+                                <input type="radio" name="A15" value="0">
+                                沒有困難 (A - No difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A15" value="1">
+                                輕微的困難 (B - Mild difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A15" value="2">
+                                中等的困難 (C - Moderate difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A15" value="3">
+                                非常困難 (D - Extreme difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A15" value="4">
+                                極其困難 (E - Unable to do)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題16 -->
+                    <div class="question-block" data-question="16">
+                        <label class="question-label">
+                            <span class="question-number">16</span>
+                            A16. 進行較吃力的家務（搬很重的箱子、擦地板等等）(Heavy domestic duties - moving heavy boxes, scrubbing floors, etc.)
+                        </label>
+                        <div class="choices">
+                            <label class="choice">
+                                <input type="radio" name="A16" value="0">
+                                沒有困難 (A - No difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A16" value="1">
+                                輕微的困難 (B - Mild difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A16" value="2">
+                                中等的困難 (C - Moderate difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A16" value="3">
+                                非常困難 (D - Extreme difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A16" value="4">
+                                極其困難 (E - Unable to do)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 問題17 -->
+                    <div class="question-block" data-question="17">
+                        <label class="question-label">
+                            <span class="question-number">17</span>
+                            A17. 進行較輕省的家務（做飯、除塵等等）(Light domestic duties - cooking, dusting, etc.)
+                        </label>
+                        <div class="choices">
+                            <label class="choice">
+                                <input type="radio" name="A17" value="0">
+                                沒有困難 (A - No difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A17" value="1">
+                                輕微的困難 (B - Mild difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A17" value="2">
+                                中等的困難 (C - Moderate difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A17" value="3">
+                                非常困難 (D - Extreme difficulty)
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="A17" value="4">
+                                極其困難 (E - Unable to do)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="buttons">
+                    <button type="button" id="save-btn" class="btn btn-tertiary">
+                        <i class="fas fa-save"></i> 暫存資料
+                    </button>
+                    <button type="button" id="clear-btn" class="btn btn-danger">
+                        <i class="fas fa-trash-alt"></i> 清除全部
+                    </button>
+                    <button type="button" id="calculate-btn" class="btn btn-primary">
+                        <i class="fas fa-calculator"></i> 計算分數
+                    </button>
+                    <button type="button" id="pdf-btn" class="btn btn-secondary">
+                        <i class="fas fa-file-pdf"></i> 下載 PDF
+                    </button>
+                </div>
+                
+                <div class="save-status" id="save-status"></div>
+                
+                <div id="message" class="message" style="display: none;"></div>
+            </form>
+            
+            <div id="result-container" class="result-container" style="display: none;">
+                <h2><i class="fas fa-chart-line"></i> 評估結果</h2>
+                <div class="score-display">
+                    <span>KOOS ADL: </span>
+                    <span id="score-display">0.00</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>KOOS ADL 評估問卷 &copy; 2025 </p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('koos-form');
+            const calculateBtn = document.getElementById('calculate-btn');
+            const pdfBtn = document.getElementById('pdf-btn');
+            const saveBtn = document.getElementById('save-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const saveStatusEl = document.getElementById('save-status');
+            const messageEl = document.getElementById('message');
+            const resultContainer = document.getElementById('result-container');
+            const scoreDisplay = document.getElementById('score-display');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            
+            // 問題數量
+            const totalQuestions = 17;
+            
+            // 問題列表
+            const questions = [
+                { id: 'A1', text: 'Descending stairs' },
+                { id: 'A2', text: 'Ascending stairs' },
+                { id: 'A3', text: 'Rising from sitting' },
+                { id: 'A4', text: 'Standing' },
+                { id: 'A5', text: 'Bending to the floor' },
+                { id: 'A6', text: 'Walking on flat surface' },
+                { id: 'A7', text: 'Getting in/out of car' },
+                { id: 'A8', text: 'Going shopping' },
+                { id: 'A9', text: 'Putting on socks/stockings' },
+                { id: 'A10', text: 'Getting out of bed' },
+                { id: 'A11', text: 'Taking off socks/stockings' },
+                { id: 'A12', text: 'Lying in bed - turning over, maintaining knee position' },
+                { id: 'A13', text: 'Getting in/out of bath' },
+                { id: 'A14', text: 'Sitting' },
+                { id: 'A15', text: 'Getting on/off toilet' },
+                { id: 'A16', text: 'Heavy domestic duties - moving heavy boxes, scrubbing floors, etc.' },
+                { id: 'A17', text: 'Light domestic duties - cooking, dusting, etc.' }
+            ];
+            
+            // 初始化問題進度
+            updateProgress();
+            
+            // 從本地存儲加載數據
+            loadSavedData();
+
+            // 為每個選擇按鈕添加事件監聽器
+            document.querySelectorAll('.choice input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    updateProgress();
+                    saveToLocalStorage();
+                });
+            });
+            
+            // 為患者信息添加事件監聽器
+            document.querySelectorAll('.patient-info input, .patient-info select').forEach(input => {
+                input.addEventListener('change', function() {
+                    saveToLocalStorage();
+                });
+            });
+            
+            // 計算分數按鈕
+            calculateBtn.addEventListener('click', function() {
+                calculateScore();
+            });
+            
+            // 生成PDF按鈕
+            pdfBtn.addEventListener('click', function() {
+                generatePDF();
+            });
+            
+            // 暫存資料按鈕
+            saveBtn.addEventListener('click', function() {
+                saveToLocalStorage(true);
+            });
+            
+            // 清除全部按鈕
+            clearBtn.addEventListener('click', function() {
+                clearForm();
+            });
+
+            // 更新進度條
+            function updateProgress() {
+                let answered = 0;
+                document.querySelectorAll('.question-block').forEach(block => {
+                    const name = block.querySelector('input[type="radio"]').name;
+                    const selected = document.querySelector(`input[name="${name}"]:checked`);
+                    if (selected) {
+                        answered++;
+                    }
+                });
+                
+                const progress = (answered / totalQuestions) * 100;
+                progressBar.style.width = `${progress}%`;
+                progressText.textContent = `${Math.round(progress)}%`;
+            }
+            
+            // 計算分數
+            function calculateScore() {
+                let totalScore = 0;
+                let answeredCount = 0;
+                
+                // 檢查是否所有問題都已回答
+                let allAnswered = true;
+                document.querySelectorAll('.question-block').forEach(block => {
+                    const name = block.querySelector('input[type="radio"]').name;
+                    const selected = document.querySelector(`input[name="${name}"]:checked`);
+                    if (!selected) {
+                        allAnswered = false;
+                    }
+                });
+                
+                if (!allAnswered) {
+                    showMessage('請回答所有問題後再計算分數', 'error');
+                    return;
+                }
+                
+                // 計算總分
+                document.querySelectorAll('.question-block').forEach(block => {
+                    const name = block.querySelector('input[type="radio"]').name;
+                    const selected = document.querySelector(`input[name="${name}"]:checked`);
+                    if (selected) {
+                        totalScore += parseInt(selected.value);
+                        answeredCount++;
+                    }
+                });
+                
+                // KOOS ADL 分數計算公式: (總分 / 最高可能分數) * 100
+                // 最高可能分數 = 4分 * 17題 = 68分
+                const maxScore = 68;
+                const koosScore = 100 - (totalScore / maxScore) * 100;
+                
+                // 顯示結果
+                scoreDisplay.textContent = koosScore.toFixed(2);
+                resultContainer.style.display = 'block';
+                
+                // 滾動到結果區域
+                resultContainer.scrollIntoView({ behavior: 'smooth' });
+                
+                showMessage('分數計算完成！', 'success');
+            }
+
+            // 保存到本地存儲
+            function saveToLocalStorage(showMessage = false) {
+                const formData = {
+                    patient: {},
+                    answers: {}
+                };
+                
+                // 保存患者信息
+                formData.patient.name = document.getElementById('patient-name').value;
+                formData.patient.id = document.getElementById('patient-id').value;
+                formData.patient.age = document.getElementById('patient-age').value;
+                formData.patient.gender = document.getElementById('patient-gender').value;
+                formData.patient.date = document.getElementById('assessment-date').value;
+                formData.patient.assessor = document.getElementById('assessor-name').value;
+                
+                // 保存答案
+                document.querySelectorAll('.question-block').forEach(block => {
+                    const name = block.querySelector('input[type="radio"]').name;
+                    const selected = document.querySelector(`input[name="${name}"]:checked`);
+                    if (selected) {
+                        formData.answers[name] = selected.value;
+                    }
+                });
+                
+                localStorage.setItem('koosFormData', JSON.stringify(formData));
+                
+                if (showMessage) {
+                    saveStatusEl.textContent = '資料已暫存 (' + new Date().toLocaleTimeString() + ')';
+                    setTimeout(() => {
+                        saveStatusEl.textContent = '';
+                    }, 3000);
+                }
+            }
+            
+            // 從本地存儲加載數據
+            function loadSavedData() {
+                const savedData = localStorage.getItem('koosFormData');
+                if (savedData) {
+                    const formData = JSON.parse(savedData);
+                    
+                    // 加載患者信息
+                    if (formData.patient) {
+                        document.getElementById('patient-name').value = formData.patient.name || '';
+                        document.getElementById('patient-id').value = formData.patient.id || '';
+                        document.getElementById('patient-age').value = formData.patient.age || '';
+                        document.getElementById('patient-gender').value = formData.patient.gender || '';
+                        document.getElementById('assessment-date').value = formData.patient.date || '';
+                        document.getElementById('assessor-name').value = formData.patient.assessor || '';
+                    }
+                    
+                    // 加載答案
+                    if (formData.answers) {
+                        for (const [name, value] of Object.entries(formData.answers)) {
+                            const radio = document.querySelector(`input[name="${name}"][value="${value}"]`);
+                            if (radio) {
+                                radio.checked = true;
+                            }
+                        }
+                    }
+                    
+                    updateProgress();
+                    saveStatusEl.textContent = '已加載暫存資料';
+                    setTimeout(() => {
+                        saveStatusEl.textContent = '';
+                    }, 3000);
+                }
+            }
+
+            // 清除表單
+            function clearForm() {
+                if (confirm('確定要清除所有資料嗎？')) {
+                    // 清除患者信息
+                    document.getElementById('patient-name').value = '';
+                    document.getElementById('patient-id').value = '';
+                    document.getElementById('patient-age').value = '';
+                    document.getElementById('patient-gender').value = '';
+                    document.getElementById('assessment-date').value = '';
+                    document.getElementById('assessor-name').value = '';
+                    
+                    // 清除答案
+                    document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                        radio.checked = false;
+                    });
+                    
+                    // 隱藏結果
+                    resultContainer.style.display = 'none';
+                    
+                    // 更新進度
+                    updateProgress();
+                    
+                    // 清除本地存儲
+                    localStorage.removeItem('koosFormData');
+                    
+                    showMessage('表單已清除', 'success');
+                }
+            }
+            
+            // 顯示消息
+            function showMessage(message, type) {
+                messageEl.textContent = message;
+                messageEl.className = 'message ' + type;
+                messageEl.style.display = 'block';
+                
+                // 5秒後隱藏消息
+                setTimeout(() => {
+                    messageEl.style.display = 'none';
+                }, 5000);
+            }
+
+            // 生成PDF
+            function generatePDF() {
+                // 檢查是否所有問題都已回答
+                let allAnswered = true;
+                document.querySelectorAll('.question-block').forEach(block => {
+                    const name = block.querySelector('input[type="radio"]').name;
+                    const selected = document.querySelector(`input[name="${name}"]:checked`);
+                    if (!selected) {
+                        allAnswered = false;
+                    }
+                });
+                
+                if (!allAnswered) {
+                    showMessage('請回答所有問題後再生成PDF', 'error');
+                    return;
+                }
+                
+                // 使用jsPDF生成PDF
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // 設置標題
+                doc.setFontSize(18);
+                doc.setTextColor(40, 40, 40);
+                doc.text("KOOS ADL Assessment Report", 105, 20, { align: "center" });
+                
+                // 添加日期
+                const now = new Date();
+                doc.setFontSize(10);
+                doc.setTextColor(100, 100, 100);
+                doc.text(`Generated: ${now.toLocaleDateString()} ${now.toLocaleTimeString()}`, 105, 28, { align: "center" });
+                
+                // 添加水平線
+                doc.setDrawColor(200, 200, 200);
+                doc.line(20, 32, 190, 32);
+                
+                // 設置初始Y位置
+                let yPosition = 45;
+                
+                // 添加患者信息
+                doc.setFontSize(14);
+                doc.setTextColor(40, 40, 40);
+                doc.text("Patient Information", 20, yPosition);
+                yPosition += 10;
+                
+                doc.setFontSize(10);
+                const patientName = document.getElementById('patient-name').value || 'Not provided';
+                const patientId = document.getElementById('patient-id').value || 'Not provided';
+                const patientAge = document.getElementById('patient-age').value || 'Not provided';
+                const patientGender = document.getElementById('patient-gender').value || 'Not provided';
+                const assessmentDate = document.getElementById('assessment-date').value || 'Not provided';
+                const assessorName = document.getElementById('assessor-name').value || 'Not provided';
+                
+                doc.text(`Name: ${patientName}`, 20, yPosition);
+                doc.text(`ID: ${patientId}`, 100, yPosition);
+                yPosition += 6;
+                
+                doc.text(`Age: ${patientAge}`, 20, yPosition);
+                doc.text(`Gender: ${patientGender}`, 100, yPosition);
+                yPosition += 6;
+                
+                doc.text(`Assessment Date: ${assessmentDate}`, 20, yPosition);
+                doc.text(`Assessor: ${assessorName}`, 100, yPosition);
+                yPosition += 15;
+
+                // 添加問題和答案
+                doc.setFontSize(14);
+                doc.setTextColor(40, 40, 40);
+                doc.text("Assessment Results", 20, yPosition);
+                yPosition += 10;
+                
+                doc.setFontSize(10);
+                
+                // 準備表格數據
+                const tableData = [];
+                
+                // 獲取所有問題的答案
+                questions.forEach((question, index) => {
+                    const selected = document.querySelector(`input[name="${question.id}"]:checked`);
+                    if (selected) {
+                        const answerText = selected.parentElement.textContent.trim();
+                        // 只提取英文答案部分（括號內的內容）
+                        const englishAnswer = answerText.match(/\(([^)]+)\)/);
+                        const answer = englishAnswer ? englishAnswer[1] : answerText;
+                        
+                        tableData.push([
+                            index + 1,
+                            question.text,
+                            answer
+                        ]);
+                    }
+                });
+                
+                // 添加表格
+                doc.autoTable({
+                    startY: yPosition,
+                    head: [['No.', 'Question', 'Answer']],
+                    body: tableData,
+                    theme: 'grid',
+                    headStyles: {
+                        fillColor: [52, 152, 219],
+                        textColor: [255, 255, 255],
+                        fontStyle: 'bold'
+                    },
+                    styles: {
+                        fontSize: 9,
+                        cellPadding: 3,
+                        overflow: 'linebreak'
+                    },
+                    columnStyles: {
+                        0: { cellWidth: 15 },
+                        1: { cellWidth: 110 },
+                        2: { cellWidth: 45 }
+                    }
+                });
+                
+                // 更新Y位置
+                yPosition = doc.lastAutoTable.finalY + 15;
+
+                // 添加分數
+                const totalScore = calculateTotalScore();
+                const maxScore = 68;
+                const koosScore = 100 - (totalScore / maxScore) * 100;
+                
+                doc.setFontSize(14);
+                doc.setTextColor(40, 40, 40);
+                doc.text("Score Summary", 20, yPosition);
+                yPosition += 10;
+                
+                doc.setFontSize(12);
+                doc.text(`KOOS ADL Score: ${koosScore.toFixed(2)}`, 20, yPosition);
+                yPosition += 8;
+                
+                // 添加分數解釋
+                doc.setFontSize(10);
+                doc.setTextColor(100, 100, 100);
+                let interpretation = '';
+                
+                if (koosScore >= 90) {
+                    interpretation = 'Excellent functional ability';
+                } else if (koosScore >= 75) {
+                    interpretation = 'Good functional ability';
+                } else if (koosScore >= 60) {
+                    interpretation = 'Fair functional ability, some limitations';
+                } else if (koosScore >= 40) {
+                    interpretation = 'Poor functional ability, significant limitations';
+                } else {
+                    interpretation = 'Severe functional limitations';
+                }
+                
+                doc.text(`Interpretation: ${interpretation}`, 20, yPosition);
+                yPosition += 15;
+                
+                // 添加頁腳
+                doc.setDrawColor(200, 200, 200);
+                doc.line(20, 275, 190, 275);
+                doc.setFontSize(8);
+                doc.setTextColor(150, 150, 150);
+                doc.text("KOOS ADL Assessment - Generated by KOOS Assessment Tool", 105, 280, { align: "center" });
+                doc.text("Page 1 of 1", 190, 280, { align: "right" });
+                
+                // 保存PDF
+                const patientNameForFile = patientName !== 'Not provided' ? patientName : 'Patient';
+                doc.save(`KOOS_ADL_Assessment_${patientNameForFile}_${now.toISOString().slice(0, 10)}.pdf`);
+                
+                showMessage('PDF已生成並開始下載', 'success');
+            }
+            
+            // 計算總分（用於PDF生成）
+            function calculateTotalScore() {
+                let totalScore = 0;
+                
+                document.querySelectorAll('.question-block').forEach(block => {
+                    const name = block.querySelector('input[type="radio"]').name;
+                    const selected = document.querySelector(`input[name="${name}"]:checked`);
+                    if (selected) {
+                        totalScore += parseInt(selected.value);
+                    }
+                });
+                
+                return totalScore;
+            }
+        });
+    </script>
+</body>
+</html>
